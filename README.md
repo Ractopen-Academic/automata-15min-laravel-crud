@@ -67,21 +67,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome', ['items' => DB::table('items')->get()]);
-});
+Route::get('/', fn() => view('welcome', ['items' => DB::table('items')->get()]));
 
 Route::post('/save', function (Request $r) {
-    DB::table('items')->updateOrInsert(
-        ['id' => $r->id],
-        $r->only('fname', 'lname', 'mname', 'role', 'dept')
-    );
-    return redirect('/');
+    DB::table('items')->updateOrInsert(['id' => $r->id], $r->except('_token', 'id'));
+    return back();
 });
 
 Route::get('/del/{id}', function ($id) {
-    DB::table('items')->where('id', $id)->delete();
-    return redirect('/');
+    DB::table('items')->delete($id);
+    return back();
 });
 ```
 
