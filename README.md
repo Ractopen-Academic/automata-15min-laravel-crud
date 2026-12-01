@@ -1,68 +1,34 @@
-# Beginner Speedrun: Simple CRUD in Laravel + SQLite
+# Beginner Speedrun: Simple CRUD in Laravel + SQLite (Windows)
 
 This is the shortest, fastest way to build your CRUD app in **Laravel + SQLite** (ideal for a 15–20 minute timed lab/exam).
 
 ---
 
-## Step 1: Setup (Choose Your OS)
+## Step 1: Create the Project (Windows)
 
-<details>
-<summary><strong>Windows Instructions</strong></summary>
+Open PowerShell or Command Prompt and check that PHP & Composer are installed:
 
-1. **Check PHP & Composer** (open PowerShell or Command Prompt):
-   ```powershell
-   php -v
-   composer -V
-   ```
-   *(If not installed, install PHP + Composer via `php.new/install/windows/8.5` or XAMPP/Laragon.)*
+```powershell
+php -v
+composer -V
+```
 
-2. **Create a new Laravel project** (skip if you already have one):
-   ```powershell
-   composer create-project laravel/laravel myapp
-   cd myapp
-   ```
+Create a new Laravel project (Laravel 11+ already configures SQLite and creates `database\database.sqlite` automatically):
 
-3. **Create the SQLite database file** (if `database\database.sqlite` does not exist):
-   ```powershell
-   type nul > database\database.sqlite
-   ```
+```powershell
+composer create-project laravel/laravel myapp
+cd myapp
+```
 
-4. **Check `.env` file**: Make sure `DB_CONNECTION=sqlite` is set (Laravel 11+ sets this by default).
-
-</details>
-
-<details>
-<summary><strong>Linux Instructions</strong></summary>
-
-1. **Check PHP & Composer** (open Terminal):
-   ```bash
-   php -v
-   composer -V
-   ```
-   *(Make sure `php-sqlite3` extension is installed, e.g., `sudo apt install php-sqlite3` on Ubuntu/Debian.)*
-
-2. **Create a new Laravel project** (skip if you already have one):
-   ```bash
-   composer create-project laravel/laravel myapp
-   cd myapp
-   ```
-
-3. **Create the SQLite database file** (if `database/database.sqlite` does not exist):
-   ```bash
-   touch database/database.sqlite
-   ```
-
-4. **Check `.env` file**: Make sure `DB_CONNECTION=sqlite` is set (Laravel 11+ sets this by default).
-
-</details>
+*(Note: If you get a database driver error later, open your `php.ini` and uncomment `extension=pdo_sqlite` and `extension=sqlite3`.)*
 
 ---
 
 ## Step 2: Create & Run the Migration
 
-Run this in your terminal (same on Windows and Linux):
+Create the migration file:
 
-```bash
+```powershell
 php artisan make:migration create_items_table
 ```
 
@@ -84,7 +50,7 @@ public function up(): void
 
 Create the table in SQLite:
 
-```bash
+```powershell
 php artisan migrate
 ```
 
@@ -186,10 +152,46 @@ Replace everything in `resources/views/welcome.blade.php` with this:
 
 ## Step 5: Run the App
 
-Start the server (same on Windows and Linux):
+Start the server:
 
-```bash
+```powershell
 php artisan serve
 ```
 
 Open `http://127.0.0.1:8000` in your browser.
+
+---
+
+<details>
+<summary><strong>Linux Instructions (Click to expand)</strong></summary>
+
+1. **Check PHP, Composer, and SQLite extension**:
+   ```bash
+   php -v
+   composer -V
+   ```
+   *(If SQLite is missing on Ubuntu/Debian, run: `sudo apt install php-sqlite3`)*
+
+2. **Create the Laravel project**:
+   ```bash
+   composer create-project laravel/laravel myapp
+   cd myapp
+   ```
+   *(If cloning an existing repo where `database/database.sqlite` is missing, run `touch database/database.sqlite`.)*
+
+3. **Create & run the migration**:
+   ```bash
+   php artisan make:migration create_items_table
+   # Edit database/migrations/xxxx_xx_xx_xxxxxx_create_items_table.php as shown in Step 2
+   php artisan migrate
+   ```
+
+4. **Update `routes/web.php` and `resources/views/welcome.blade.php`** using the exact same code from Steps 3 and 4 above.
+
+5. **Run the app**:
+   ```bash
+   php artisan serve
+   ```
+   Open `http://127.0.0.1:8000` in your browser.
+
+</details>
