@@ -15,7 +15,7 @@ Route::get('/', function (Request $request) {
 
 // 2. CREATE
 Route::post('/items', function (Request $request) {
-    $data = $request->only(['fname', 'lname', 'mname', 'role', 'dept']);
+    $data = $request->only(['fname', 'lname', 'mname', 'dept']);
     if ($request->hasFile('image')) {
         $data['image'] = $request->file('image')->store('images', 'public');
     }
@@ -26,7 +26,7 @@ Route::post('/items', function (Request $request) {
 
 // 3. UPDATE
 Route::put('/items/{item}', function (Request $request, Item $item) {
-    $data = $request->only(['fname', 'lname', 'mname', 'role', 'dept']);
+    $data = $request->only(['fname', 'lname', 'mname', 'dept']);
     if ($request->hasFile('image')) {
         if ($item->image) {
             Storage::disk('public')->delete($item->image);

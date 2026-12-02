@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('fname');
             $table->string('lname');
             $table->string('mname');
-            $table->string('role');
             $table->string('dept');
             $table->string('image')->nullable();
             $table->timestamps();

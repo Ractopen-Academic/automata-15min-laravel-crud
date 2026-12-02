@@ -14,7 +14,7 @@
     </style>
   </head>
   <body>
-    <h1>Automata CRUD (5 Fields + Image)</h1>
+    <h1>Automata CRUD (5 Fields)</h1>
 
     <!-- Form switches between Create (POST) and Update (PUT) automatically -->
     <form class="crud-form" method="POST" action="{{ $editItem ? '/items/' . $editItem->id : '/items' }}" enctype="multipart/form-data">
@@ -26,7 +26,6 @@
       <input name="fname" placeholder="First Name" value="{{ $editItem->fname ?? '' }}" required />
       <input name="lname" placeholder="Last Name" value="{{ $editItem->lname ?? '' }}" required />
       <input name="mname" placeholder="Middle Name" value="{{ $editItem->mname ?? '' }}" required />
-      <input name="role" placeholder="Role" value="{{ $editItem->role ?? '' }}" required />
       <input name="dept" placeholder="Department" value="{{ $editItem->dept ?? '' }}" required />
       <input type="file" name="image" accept="image/*" />
 
@@ -43,7 +42,6 @@
           <th>First Name</th>
           <th>Last Name</th>
           <th>Middle Name</th>
-          <th>Role</th>
           <th>Department</th>
           <th>Actions</th>
         </tr>
@@ -59,7 +57,6 @@
             <td>{{ $item->fname }}</td>
             <td>{{ $item->lname }}</td>
             <td>{{ $item->mname }}</td>
-            <td>{{ $item->role }}</td>
             <td>{{ $item->dept }}</td>
             <td>
               <a href="/?edit={{ $item->id }}">Edit</a>
@@ -72,7 +69,7 @@
           </tr>
         @empty
           <tr>
-            <td colspan="7">No records yet.</td>
+            <td colspan="6">No records yet.</td>
           </tr>
         @endforelse
       </tbody>

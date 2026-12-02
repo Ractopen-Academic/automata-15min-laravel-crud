@@ -1,10 +1,10 @@
 # Beginner Speedrun: Simple CRUD in Laravel + SQLite (Windows)
 
-This is the shortest, fastest way to build your CRUD app in **Laravel + SQLite** (ideal for a 15–20 minute timed lab/exam).
+This is the shortest, fastest way to build a **5-field CRUD app (First Name, Last Name, Middle Name, Department, Image)** in **Laravel + SQLite** (ideal for a 15–20 minute timed lab/exam).
 
 ---
 
-## Step 1: Create the Project (Windows)
+## Step 1: Create the Project & Storage Link (Windows)
 
 Open PowerShell or Command Prompt and check that PHP & Composer are installed:
 
@@ -18,9 +18,10 @@ Create a new Laravel project (Laravel 11+ already configures SQLite and creates 
 ```powershell
 composer create-project laravel/laravel myapp
 cd myapp
+php artisan storage:link
 ```
 
-*(Note: If you get a database driver error later, open your `php.ini` and uncomment `extension=pdo_sqlite` and `extension=sqlite3`.)*
+*(Note: `php artisan storage:link` is required so uploaded images are visible in the browser. If you get a database driver error later, open `php.ini` and uncomment `extension=pdo_sqlite` and `extension=sqlite3`.)*
 
 ---
 
@@ -42,8 +43,8 @@ public function up(): void
         $table->string('fname');
         $table->string('lname');
         $table->string('mname');
-        $table->string('role');
         $table->string('dept');
+        $table->string('image')->nullable();
     });
 }
 ```
@@ -70,7 +71,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn() => view('welcome', ['items' => DB::table('items')->get()]));
 
 Route::post('/save', function (Request $r) {
-    DB::table('items')->updateOrInsert(['id' => $r->id], $r->except('_token', 'id'));
+    $data = $r->only('fname', 'lname', 'mname', 'dept');
+    if ($r->hasFile('image')) {
+        $data['image'] = $r->file('image')->store('images', 'public');
+    }
+    DB::table('items')->updateOrInsert(['id' => $r->id], $data);
     return back();
 });
 
@@ -90,24 +95,24 @@ Replace everything in `resources/views/welcome.blade.php` with this:
 <!doctype html>
 <html>
   <body>
-    <form method="POST" action="/save" id="f">
+    <form method="POST" action="/save" enctype="multipart/form-data" id="f">
       @csrf
       <input type="hidden" name="id" id="idInput" />
       <input name="fname" id="fnameInput" placeholder="First Name" required />
       <input name="lname" id="lnameInput" placeholder="Last Name" required />
       <input name="mname" id="mnameInput" placeholder="Middle Name" required />
-      <input name="role" id="roleInput" placeholder="Role" required />
       <input name="dept" id="deptInput" placeholder="Department" required />
+      <input type="file" name="image" accept="image/*" />
       <button>Save</button>
     </form>
 
     <table>
       <thead>
         <tr>
+          <th>Image</th>
           <th>First Name</th>
           <th>Last Name</th>
           <th>Middle Name</th>
-          <th>Role</th>
           <th>Department</th>
           <th>Actions</th>
         </tr>
@@ -115,10 +120,14 @@ Replace everything in `resources/views/welcome.blade.php` with this:
       <tbody>
         @foreach($items as $item)
         <tr>
+          <td>
+            @if($item->image)
+              <img src="{{ asset('storage/' . $item->image) }}" width="50" />
+            @endif
+          </td>
           <td>{{ $item->fname }}</td>
           <td>{{ $item->lname }}</td>
           <td>{{ $item->mname }}</td>
-          <td>{{ $item->role }}</td>
           <td>{{ $item->dept }}</td>
           <td>
             <button type="button" onclick='edit(@json($item))'>Edit</button>
@@ -135,7 +144,6 @@ Replace everything in `resources/views/welcome.blade.php` with this:
         fnameInput.value = item.fname;
         lnameInput.value = item.lname;
         mnameInput.value = item.mname;
-        roleInput.value = item.role;
         deptInput.value = item.dept;
       }
     </script>
@@ -167,10 +175,11 @@ Open `http://127.0.0.1:8000` in your browser.
    ```
    *(If SQLite is missing on Ubuntu/Debian, run: `sudo apt install php-sqlite3`)*
 
-2. **Create the Laravel project**:
+2. **Create the Laravel project & storage link**:
    ```bash
    composer create-project laravel/laravel myapp
    cd myapp
+   php artisan storage:link
    ```
    *(If cloning an existing repo where `database/database.sqlite` is missing, run `touch database/database.sqlite`.)*
 
